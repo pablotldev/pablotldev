@@ -47,6 +47,14 @@
       ]
     }
   ],
+  "certificaciones": [
+    {
+      "titulo": "Rust",
+      "emisor": "coddy.tech",
+      "detalle": "Certificado del curso",
+      "url": "https://coddy.tech/certifications/es/uUyLEB-rust-VQz9c3"
+    }
+  ],
   "stack": [
     {
       "capa": "frontend",
@@ -136,6 +144,14 @@
           "DIW",
           "BBDD"
         ]
+      }
+    ],
+    "certificaciones": [
+      {
+        "titulo": "Rust",
+        "emisor": "coddy.tech",
+        "detalle": "Course certificate",
+        "url": "https://coddy.tech/certifications/es/uUyLEB-rust-VQz9c3"
       }
     ]
   }

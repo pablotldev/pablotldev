@@ -157,6 +157,41 @@ async function trayectoria(tema, p, T) {
   return lz.render();
 }
 
+// --- certificaciones: una fila por certificado; el README enlaza la tarjeta --
+
+async function certificaciones(tema, p, T) {
+  const items = p.certificaciones ?? [];
+  const fila = 64;
+  const alto = 60 + 20 + items.length * fila + 20;
+  const lz = new Lienzo(
+    ANCHO, alto, tema, T.tituloCertificaciones,
+    items.map((c) => `${c.titulo}, ${c.emisor}: ${c.detalle}`).join("; "),
+  );
+  const t = lz.t;
+  const y0 = tarjeta(lz, "/certifications", T.certificados(items.length), "GET");
+  if (!items.length) return lz.render();
+  const iconoRust = await icono("rust");
+  for (const [i, c] of items.entries()) {
+    const cy = y0 + 20 + i * fila + fila / 2;
+    if (i > 0) {
+      lz.raw(`<line x1="${M}" y1="${f1(y0 + 20 + i * fila)}" x2="${ANCHO - M}" y2="${f1(y0 + 20 + i * fila)}" stroke="${t.rejilla}"/>`);
+    }
+    const lado = 34;
+    const xIcono = M + 4;
+    lz.raw(`<rect x="${xIcono}" y="${f1(cy - lado / 2)}" width="${lado}" height="${lado}" rx="6" fill="${t.panel}" stroke="${t.linea}"/>`);
+    lz.raw(
+      `<svg x="${xIcono + 6}" y="${f1(cy - 11)}" width="22" height="22" viewBox="0 0 24 24">` +
+        `<path d="${esc(iconoRust)}" fill="${MARCA.rust}"/></svg>`,
+    );
+    lz.raw(lz.texto(xIcono + lado + 16, cy - 1, c.titulo, "cuerpo-fuerte"));
+    lz.raw(lz.texto(xIcono + lado + 16, cy + 18, `${c.emisor} · ${c.detalle}`, "pequeno", "suave"));
+    const anchoPildora = medir(T.verCertificado, "etiqueta") + 18;
+    const cta = tema === "dark" ? t.rojos[1] : t.acento;
+    lz.raw(pildora(lz, ANCHO - M - anchoPildora, cy - 11, T.verCertificado, { color: cta, borde: cta, relleno: "panel" })[0]);
+  }
+  return lz.render();
+}
+
 // --- stack: capas de una aplicación, en perspectiva ------------------------
 //
 // Cada capa es una losa vista en dimétrica, con los logos de pie sobre ella y
@@ -359,6 +394,7 @@ for (const idioma of IDIOMAS) {
   await porTema(`contacto-linkedin${s2}`, (tm) => contacto(tm, "linkedin", "linkedin", `in/${p.contacto.linkedin}`, "der"));
   await porTema(`sobre-mi${s2}`, (tm) => sobreMi(tm, p, T));
   await porTema(`trayectoria${s2}`, (tm) => trayectoria(tm, p, T));
+  await porTema(`certificaciones${s2}`, (tm) => certificaciones(tm, p, T));
   await porTema(`stack${s2}`, (tm) => stack(tm, p, T));
   await porTema(`idioma${s2}`, (tm) => selector(tm, idioma));
 }
