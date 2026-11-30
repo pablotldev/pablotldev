@@ -186,7 +186,7 @@ async function certificaciones(tema, p, T) {
     lz.raw(lz.texto(xIcono + lado + 16, cy - 1, c.titulo, "cuerpo-fuerte"));
     lz.raw(lz.texto(xIcono + lado + 16, cy + 18, `${c.emisor} · ${c.detalle}`, "pequeno", "suave"));
     const anchoPildora = medir(T.verCertificado, "etiqueta") + 18;
-    const cta = tema === "dark" ? t.rojos[1] : t.acento;
+    const cta = t.ok;
     lz.raw(pildora(lz, ANCHO - M - anchoPildora, cy - 11, T.verCertificado, { color: cta, borde: cta, relleno: "panel" })[0]);
   }
   return lz.render();
