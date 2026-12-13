@@ -394,7 +394,10 @@ for (const idioma of IDIOMAS) {
   await porTema(`contacto-linkedin${s2}`, (tm) => contacto(tm, "linkedin", "linkedin", `in/${p.contacto.linkedin}`, "der"));
   await porTema(`sobre-mi${s2}`, (tm) => sobreMi(tm, p, T));
   await porTema(`trayectoria${s2}`, (tm) => trayectoria(tm, p, T));
-  await porTema(`certificaciones${s2}`, (tm) => certificaciones(tm, p, T));
+  for (const [i, certificado] of p.certificaciones.entries()) {
+    const nombre = i === 0 ? "certificaciones" : "certificaciones-" + (i + 1);
+    await porTema(nombre + s2, (tm) => certificaciones(tm, { certificaciones: [certificado] }, T));
+  }
   await porTema(`stack${s2}`, (tm) => stack(tm, p, T));
   await porTema(`idioma${s2}`, (tm) => selector(tm, idioma));
 }
