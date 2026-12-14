@@ -157,9 +157,9 @@ async function trayectoria(tema, p, T) {
   return lz.render();
 }
 
-// --- certificaciones: una fila por certificado; los enlaces van debajo de la tarjeta --
+// --- certificaciones: una fila por certificado; cada fila se enlaza desde el README --
 
-async function certificaciones(tema, p, T) {
+async function certificaciones(tema, p, T, indice) {
   const items = p.certificaciones ?? [];
   const fila = 64;
   const alto = 60 + 20 + items.length * fila + 20;
@@ -172,7 +172,6 @@ async function certificaciones(tema, p, T) {
   if (!items.length) return lz.render();
   const iconoRust = await icono("rust");
   for (const [i, c] of items.entries()) {
-    const [detalle, codigo] = c.detalle.split(" · ");
     const cy = y0 + 20 + i * fila + fila / 2;
     if (i > 0) {
       lz.raw(`<line x1="${M}" y1="${f1(y0 + 20 + i * fila)}" x2="${ANCHO - M}" y2="${f1(y0 + 20 + i * fila)}" stroke="${t.rejilla}"/>`);
@@ -185,13 +184,18 @@ async function certificaciones(tema, p, T) {
         `<path d="${esc(iconoRust)}" fill="${MARCA.rust}"/></svg>`,
     );
     lz.raw(lz.texto(xIcono + lado + 16, cy - 1, c.titulo, "cuerpo-fuerte"));
-    lz.raw(lz.texto(xIcono + lado + 16, cy + 18, `${c.emisor} · ${detalle}`, "pequeno", "suave"));
-    if (!codigo) continue;
-    const anchoPildora = medir(codigo, "etiqueta") + 18;
+    lz.raw(lz.texto(xIcono + lado + 16, cy + 18, `${c.emisor} · ${c.detalle}`, "pequeno", "suave"));
+    const anchoPildora = medir(T.verCertificado, "etiqueta") + 18;
     const cta = t.ok;
-    lz.raw(pildora(lz, ANCHO - M - anchoPildora, cy - 11, codigo, { color: cta, borde: cta, relleno: "panel" })[0]);
+    lz.raw(pildora(lz, ANCHO - M - anchoPildora, cy - 11, T.verCertificado, { color: cta, borde: cta, relleno: "panel" })[0]);
   }
-  return lz.render();
+  // Recorta la tarjeta por las líneas divisorias para enlazar cada fila en GitHub.
+  const inicio = indice === 0 ? 0 : y0 + 20 + indice * fila;
+  const fin = indice === items.length - 1 ? alto : y0 + 20 + (indice + 1) * fila;
+  return (await lz.render()).replace(
+    `height="${alto}" viewBox="0 0 ${ANCHO} ${alto}"`,
+    `height="${fin - inicio}" viewBox="0 ${inicio} ${ANCHO} ${fin - inicio}"`,
+  );
 }
 
 // --- stack: capas de una aplicación, en perspectiva ------------------------
@@ -396,7 +400,9 @@ for (const idioma of IDIOMAS) {
   await porTema(`contacto-linkedin${s2}`, (tm) => contacto(tm, "linkedin", "linkedin", `in/${p.contacto.linkedin}`, "der"));
   await porTema(`sobre-mi${s2}`, (tm) => sobreMi(tm, p, T));
   await porTema(`trayectoria${s2}`, (tm) => trayectoria(tm, p, T));
-  await porTema("certificaciones" + s2, (tm) => certificaciones(tm, p, T));
+  for (const i of p.certificaciones.keys()) {
+    await porTema("certificaciones-" + (i + 1) + s2, (tm) => certificaciones(tm, p, T, i));
+  }
   await porTema(`stack${s2}`, (tm) => stack(tm, p, T));
   await porTema(`idioma${s2}`, (tm) => selector(tm, idioma));
 }
