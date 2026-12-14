@@ -51,13 +51,13 @@
     {
       "titulo": "Rust",
       "emisor": "coddy.tech",
-      "detalle": "Certificado del curso · VQz9c3",
+      "detalle": "Fundamentos",
       "url": "https://coddy.tech/certifications/es/uUyLEB-rust-VQz9c3"
     },
     {
       "titulo": "Rust",
       "emisor": "coddy.tech",
-      "detalle": "Certificado del curso · To90ME",
+      "detalle": "Control de lógica y flujos",
       "url": "https://coddy.tech/certifications/es/uUyLEB-rust-To90ME"
     }
   ],
@@ -156,13 +156,13 @@
       {
         "titulo": "Rust",
         "emisor": "coddy.tech",
-        "detalle": "Course certificate · VQz9c3",
+        "detalle": "Fundamentals",
         "url": "https://coddy.tech/certifications/es/uUyLEB-rust-VQz9c3"
       },
       {
         "titulo": "Rust",
         "emisor": "coddy.tech",
-        "detalle": "Course certificate · To90ME",
+        "detalle": "Logic and Flow Control",
         "url": "https://coddy.tech/certifications/es/uUyLEB-rust-To90ME"
       }
     ]
