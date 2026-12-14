@@ -157,7 +157,7 @@ async function trayectoria(tema, p, T) {
   return lz.render();
 }
 
-// --- certificaciones: una fila por certificado; el README enlaza la tarjeta --
+// --- certificaciones: una fila por certificado; los enlaces van debajo de la tarjeta --
 
 async function certificaciones(tema, p, T) {
   const items = p.certificaciones ?? [];
@@ -172,6 +172,7 @@ async function certificaciones(tema, p, T) {
   if (!items.length) return lz.render();
   const iconoRust = await icono("rust");
   for (const [i, c] of items.entries()) {
+    const [detalle, codigo] = c.detalle.split(" · ");
     const cy = y0 + 20 + i * fila + fila / 2;
     if (i > 0) {
       lz.raw(`<line x1="${M}" y1="${f1(y0 + 20 + i * fila)}" x2="${ANCHO - M}" y2="${f1(y0 + 20 + i * fila)}" stroke="${t.rejilla}"/>`);
@@ -184,10 +185,11 @@ async function certificaciones(tema, p, T) {
         `<path d="${esc(iconoRust)}" fill="${MARCA.rust}"/></svg>`,
     );
     lz.raw(lz.texto(xIcono + lado + 16, cy - 1, c.titulo, "cuerpo-fuerte"));
-    lz.raw(lz.texto(xIcono + lado + 16, cy + 18, `${c.emisor} · ${c.detalle}`, "pequeno", "suave"));
-    const anchoPildora = medir(T.verCertificado, "etiqueta") + 18;
+    lz.raw(lz.texto(xIcono + lado + 16, cy + 18, `${c.emisor} · ${detalle}`, "pequeno", "suave"));
+    if (!codigo) continue;
+    const anchoPildora = medir(codigo, "etiqueta") + 18;
     const cta = t.ok;
-    lz.raw(pildora(lz, ANCHO - M - anchoPildora, cy - 11, T.verCertificado, { color: cta, borde: cta, relleno: "panel" })[0]);
+    lz.raw(pildora(lz, ANCHO - M - anchoPildora, cy - 11, codigo, { color: cta, borde: cta, relleno: "panel" })[0]);
   }
   return lz.render();
 }
@@ -394,10 +396,7 @@ for (const idioma of IDIOMAS) {
   await porTema(`contacto-linkedin${s2}`, (tm) => contacto(tm, "linkedin", "linkedin", `in/${p.contacto.linkedin}`, "der"));
   await porTema(`sobre-mi${s2}`, (tm) => sobreMi(tm, p, T));
   await porTema(`trayectoria${s2}`, (tm) => trayectoria(tm, p, T));
-  for (const [i, certificado] of p.certificaciones.entries()) {
-    const nombre = i === 0 ? "certificaciones" : "certificaciones-" + (i + 1);
-    await porTema(nombre + s2, (tm) => certificaciones(tm, { certificaciones: [certificado] }, T));
-  }
+  await porTema("certificaciones" + s2, (tm) => certificaciones(tm, p, T));
   await porTema(`stack${s2}`, (tm) => stack(tm, p, T));
   await porTema(`idioma${s2}`, (tm) => selector(tm, idioma));
 }
