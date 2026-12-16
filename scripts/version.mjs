@@ -16,10 +16,12 @@ for (const nombre of ["README.md", "README.en.md"]) {
   if (!fs.existsSync(readme)) continue;
   const texto = fs.readFileSync(readme, "utf8");
   const idioma = nombre === "README.md" ? "es" : "en";
-  const filas = perfilEn(base, idioma).certificaciones.map((c, i) => {
+  const filas = perfilEn(base, idioma).certificaciones.map((c, i, cursos) => {
     const ruta = `assets/certificaciones-${i + 1}${sufijo(idioma)}`;
     const alt = esc(`${TEXTOS[idioma].verCertificado} · ${c.titulo} · ${c.detalle}`);
-    return `<a href="${esc(c.url)}"><picture><source media="(prefers-color-scheme: dark)" srcset="${ruta}-dark.svg"><img src="${ruta}-light.svg" width="100%" align="middle" alt="${alt}"></picture></a>`;
+    // La última fila conserva el espacio inferior habitual entre tarjetas.
+    const alineacion = i < cursos.length - 1 ? ' align="middle"' : '';
+    return `<a href="${esc(c.url)}"><picture><source media="(prefers-color-scheme: dark)" srcset="${ruta}-dark.svg"><img src="${ruta}-light.svg" width="100%"${alineacion} alt="${alt}"></picture></a>`;
   });
   const tarjetas = texto.replace(/<!-- certificados -->[^]*?<!-- fin certificados -->/,
     `<!-- certificados -->\n${filas.join("")}\n<!-- fin certificados -->`);
